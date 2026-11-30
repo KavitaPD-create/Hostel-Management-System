@@ -1,15 +1,12 @@
-# Hostel Management System
+Web page - https://github.com/user-attachments/assets/1a8d0964-7e57-4620-9a31-50ceb47771df
 
-Spring Boot 3.5 (Java 21) + Spring Data JPA + MySQL 8, with a Bootstrap 5 dashboard served by the same app.
+Add student - https://github.com/user-attachments/assets/77a842a1-2157-4793-8a38-a744be753f77
 
-## Run
-1. Make sure MySQL is running. DB `hostel_management_db` is created automatically.
-2. Default login in `src/main/resources/application.properties` is root / root. Change it there, or set env vars DB_USERNAME and DB_PASSWORD.
-3. STS/Eclipse: Import > Existing Maven Project > run `HostelManagementSystemApplication`.
-   Terminal: `mvn spring-boot:run`
-4. Open http://localhost:8080/  (open it from this URL, not by double-clicking index.html)
+Delete student - https://github.com/user-attachments/assets/95ed3176-875a-437f-91fd-4b586666f46f
 
-No MySQL? `mvn spring-boot:run -Dspring-boot.run.profiles=h2` (in-memory DB).
+Update student - https://github.com/user-attachments/assets/f2ecdc31-923a-4e7f-bf54-db18eeab9281
 
-## REST API  (base: /api/v1/hostel-students)
-POST / | GET / | GET /{id} | PUT /{id} | DELETE /{id} | GET /search?name= | GET /room/{room} | GET /summary
+Getby_id - https://github.com/user-attachments/assets/31c4906a-a943-42f9-8290-2d8abd3af902
+
+Serachby_name - https://github.com/user-attachments/assets/854660cd-63c0-4e13-a202-f4754c9c408c
+
