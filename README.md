@@ -5,3 +5,4 @@
 <img width="1867" height="965" alt="getby_id" src="https://github.com/user-attachments/assets/a92c3be2-2a4d-4e30-b86d-0b8e2843d30c" />
 <img width="1917" height="811" alt="delete_student" src="https://github.com/user-attachments/assets/6400c566-b35d-4070-8766-1c0a5b2dd651" />
 <img width="1907" height="977" alt="add_student" src="https://github.com/user-attachments/assets/a524c0d6-120f-4d5d-b302-3c00cead625d" />
+
