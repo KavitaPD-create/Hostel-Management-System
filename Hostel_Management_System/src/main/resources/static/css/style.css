@@ -1,11 +1,134 @@
-body { background: #f4f7fb; color: #172b4d; }
-.app-navbar { background: #152b4d; padding: 1rem 0; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
-.stat-card, .panel { background: #fff; border: 1px solid #e3e9f2; border-radius: 18px; padding: 1.4rem; }
-.panel { padding: 1.7rem; }
-.stat-label { color: #5f6b7a; font-size: .95rem; }
-.stat-icon { color: #1a3a73; font-size: 1.4rem; }
-.stat-value { font-size: 2rem; font-weight: 700; margin-top: .6rem; }
-.calc-box { background: #eaf1fd; border-radius: 12px; padding: .9rem 1.2rem; color: #152b4d; }
-.search-group { max-width: 380px; }
-.response-panel { position: sticky; bottom: 12px; z-index: 20; box-shadow: 0 -4px 20px rgba(21,43,77,.18); border: 2px solid #1a3a73; }
-tr.active-row td { background: #eaf1fd; }
+
+/* Modern Hostel Management Dashboard */
+
+/* Global Design */
+body {
+    background: #f5f6fa;
+    color: #202b3c;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+/* Navigation Bar */
+.app-navbar {
+    background: linear-gradient(120deg, #243b55, #141e30);
+    padding: 1.2rem 0;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+}
+
+/* Cards and Panels */
+.stat-card,
+.panel {
+    background: #ffffff;
+    border: none;
+    border-radius: 14px;
+    padding: 1.5rem;
+    box-shadow: 0 5px 20px rgba(31, 45, 61, 0.07);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(31, 45, 61, 0.12);
+}
+
+.panel {
+    padding: 1.8rem;
+}
+
+/* Statistics */
+.stat-label {
+    color: #8492a6;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+}
+
+.stat-icon {
+    color: #5267df;
+    font-size: 1.6rem;
+}
+
+.stat-value {
+    font-size: 2.2rem;
+    font-weight: 700;
+    margin-top: 0.6rem;
+    color: #243b55;
+}
+
+/* Calculation Box */
+.calc-box {
+    background: linear-gradient(135deg, #edf0ff, #e4e9ff);
+    border-radius: 12px;
+    padding: 1rem 1.2rem;
+    color: #3546a5;
+}
+
+/* Search */
+.search-group {
+    max-width: 380px;
+}
+
+/* Response Panel */
+.response-panel {
+    position: sticky;
+    bottom: 12px;
+    z-index: 20;
+    background: #ffffff;
+    box-shadow: 0 -5px 25px rgba(31, 45, 61, 0.12);
+    border: 1px solid #5267df;
+    border-radius: 14px;
+}
+
+/* Tables */
+.table {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.table thead th {
+    background: #f0f2f8;
+    color: #35445c;
+    font-weight: 600;
+    padding: 14px;
+    border-bottom: 2px solid #e3e7ef;
+}
+
+.table tbody td {
+    padding: 14px;
+    vertical-align: middle;
+}
+
+.table tbody tr:hover td {
+    background: #f1f3ff;
+}
+
+tr.active-row td {
+    background: #e8ecff;
+}
+
+/* Buttons */
+.btn-primary {
+    background: linear-gradient(120deg, #5267df, #3546a5);
+    border: none;
+    border-radius: 8px;
+    padding: 0.65rem 1.2rem;
+}
+
+.btn-primary:hover {
+    background: #293b98;
+}
+
+/* Form Controls */
+.form-control,
+.form-select {
+    border: 1px solid #dce1eb;
+    border-radius: 8px;
+    padding: 0.7rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #5267df;
+    box-shadow: 0 0 0 3px rgba(82, 103, 223, 0.12);
+    outline: none;
+}

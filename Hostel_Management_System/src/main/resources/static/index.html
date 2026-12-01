@@ -1,130 +1,579 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hostel Management - Dashboard</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-  <link href="css/style.css" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hostel Management - Dashboard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f3f5f9;
+            color: #202b3c;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        /* Sidebar */
+        .app-navbar {
+            background: #17243b;
+            min-height: 100vh;
+            width: 250px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding: 28px 18px;
+            display: block;
+            box-shadow: 4px 0 20px rgba(0,0,0,0.08);
+            z-index: 100;
+        }
+
+        .app-navbar .container {
+            display: block;
+            padding: 0;
+        }
+
+        .navbar-brand {
+            display: block;
+            font-size: 1.35rem;
+            color: white !important;
+            margin-bottom: 45px;
+            white-space: normal;
+        }
+
+        .app-navbar .d-flex {
+            display: flex !important;
+            flex-direction: column;
+            gap: 12px !important;
+        }
+
+        .app-navbar .nav-link {
+            padding: 13px 15px;
+            border-radius: 9px;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        .app-navbar .nav-link:hover,
+        .app-navbar .nav-link[href="index.html"] {
+            background: #304666;
+            color: white !important;
+        }
+
+        /* Main Content */
+        main.container {
+            max-width: 1500px;
+            margin-left: 270px;
+            padding: 35px 35px !important;
+            width: calc(100% - 270px);
+        }
+
+        h1, h2 {
+            color: #17243b;
+        }
+
+        .page-heading {
+            margin-bottom: 30px;
+        }
+
+        .page-heading p {
+            color: #8491a5;
+        }
+
+        /* Buttons */
+        .btn {
+            border-radius: 8px;
+            padding: 9px 17px;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background: #4263eb;
+            border-color: #4263eb;
+        }
+
+        .btn-primary:hover {
+            background: #304fc4;
+            border-color: #304fc4;
+        }
+
+        /* Dashboard Cards */
+        .stat-card {
+            background: white;
+            border: 1px solid #e9edf4;
+            border-radius: 15px;
+            padding: 22px;
+            min-height: 140px;
+            box-shadow: 0 5px 18px rgba(30,45,70,0.04);
+            transition: 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(30,45,70,0.09);
+        }
+
+        .stat-label {
+            color: #8290a5;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .stat-icon {
+            background: #edf1ff;
+            color: #4263eb;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 1.3rem;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #17243b;
+            margin-top: 18px;
+        }
+
+        /* Panels */
+        .panel {
+            background: white;
+            border: 1px solid #e9edf4;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 18px rgba(30,45,70,0.04);
+        }
+
+        .panel h2 {
+            font-size: 1.3rem;
+        }
+
+        .panel p {
+            color: #8995a7;
+        }
+
+        /* Form */
+        .form-label {
+            color: #35445c;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .form-control {
+            padding: 11px 13px;
+            border: 1px solid #dce2eb;
+            border-radius: 8px;
+            background: #fbfcfe;
+        }
+
+        .form-control:focus {
+            border-color: #4263eb;
+            box-shadow: 0 0 0 3px rgba(66,99,235,0.12);
+        }
+
+        .calc-box {
+            background: #edf1ff;
+            color: #304fc4;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: 500;
+        }
+
+        /* Search */
+        .search-group {
+            max-width: 420px;
+        }
+
+        .search-group .form-control {
+            background: #f8f9fc;
+        }
+
+        /* Student Table */
+        .table-responsive {
+            border-radius: 10px;
+        }
+
+        .table {
+            margin-bottom: 0;
+            white-space: nowrap;
+        }
+
+        .table thead th {
+            background: #f2f4f9;
+            color: #53627a;
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 16px 12px;
+            border-bottom: 1px solid #e3e8f0;
+        }
+
+        .table tbody td {
+            padding: 15px 12px;
+            color: #47546a;
+            border-bottom: 1px solid #edf0f5;
+            vertical-align: middle;
+        }
+
+        .table tbody tr:hover td {
+            background: #f7f8ff;
+        }
+
+        tr.active-row td {
+            background: #edf1ff;
+        }
+
+        /* Delete Modal */
+        .modal-content {
+            border: none;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 15px 45px rgba(0,0,0,0.15);
+        }
+
+        .modal-header {
+            background: #fff5f5;
+            border-bottom: 1px solid #f1e4e4;
+        }
+
+        .modal-footer {
+            border-top: 1px solid #edf0f5;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .app-navbar {
+                position: relative;
+                width: 100%;
+                min-height: auto;
+                padding: 15px;
+            }
+
+            .navbar-brand {
+                margin-bottom: 15px;
+            }
+
+            .app-navbar .d-flex {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            main.container {
+                margin-left: 0;
+                width: 100%;
+                padding: 22px 15px !important;
+            }
+
+            .panel {
+                padding: 18px;
+            }
+
+            .search-group {
+                max-width: 100%;
+            }
+        }
+    </style>
 </head>
+
 <body>
-  <nav class="navbar navbar-dark app-navbar">
-    <div class="container">
-      <a class="navbar-brand fw-bold" href="index.html"><i class="bi bi-buildings me-2"></i>Hostel Management</a>
-      <div class="d-flex gap-3">
-        <a class="nav-link text-white" href="index.html">Dashboard</a>
-        <a class="nav-link text-white-50" href="api-guide.html">API guide</a>
-      </div>
+
+    <!-- Sidebar Navigation -->
+    <nav class="navbar navbar-dark app-navbar">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="index.html">
+                <i class="bi bi-buildings me-2"></i>
+                Hostel Management
+            </a>
+
+            <div class="d-flex gap-3">
+                <a class="nav-link text-white" href="index.html">
+                    <i class="bi bi-grid me-2"></i>Dashboard
+                </a>
+
+                <a class="nav-link text-white-50" href="api-guide.html">
+                    <i class="bi bi-code-slash me-2"></i>API Guide
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Dashboard -->
+    <main class="container py-4">
+
+        <!-- Page Heading -->
+        <div class="d-flex justify-content-between align-items-start mb-4 page-heading">
+            <div>
+                <h1 class="h2 fw-bold mb-1">Dashboard</h1>
+                <p class="mb-0">Welcome to Hostel Management System. Manage students, fees and reports.</p>
+            </div>
+
+            <button type="button" id="refreshBtn" class="btn btn-primary">
+                <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+            </button>
+        </div>
+
+        <div id="alertBox"></div>
+
+        <!-- Statistics Cards -->
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between">
+                        <span class="stat-label">Total Students</span>
+                        <i class="bi bi-people stat-icon"></i>
+                    </div>
+                    <div class="stat-value" id="totalStudents">0</div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between">
+                        <span class="stat-label">Total Hostel Fees</span>
+                        <i class="bi bi-cash-stack stat-icon"></i>
+                    </div>
+                    <div class="stat-value" id="totalFees">₹0.00</div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between">
+                        <span class="stat-label">Fees Collected</span>
+                        <i class="bi bi-wallet2 stat-icon"></i>
+                    </div>
+                    <div class="stat-value" id="feesCollected">₹0.00</div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between">
+                        <span class="stat-label">Pending Fees</span>
+                        <i class="bi bi-exclamation-circle stat-icon"></i>
+                    </div>
+                    <div class="stat-value" id="pendingFees">₹0.00</div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Student Registration -->
+        <section class="panel mb-4">
+
+            <h2 class="h4 fw-bold mb-1" id="formTitle">
+                <i class="bi bi-person-plus me-2 text-primary"></i>
+                Student Registration
+            </h2>
+
+            <p class="small mb-3">Enter student and fee details below.</p>
+
+            <form id="studentForm" novalidate>
+
+                <input type="hidden" id="studentId">
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label for="studentName" class="form-label">Student Name</label>
+                        <input type="text" class="form-control" id="studentName" maxlength="100">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="roomNumber" class="form-label">Room Number</label>
+                        <input type="text" class="form-control" id="roomNumber" placeholder="Example: 101" maxlength="20">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="admissionDate" class="form-label">Admission Date</label>
+                        <input type="date" class="form-control" id="admissionDate">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="totalFeesInput" class="form-label">Total Fees (₹)</label>
+                        <input type="number" class="form-control" id="totalFeesInput" min="0" step="0.01">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="feesPaidInput" class="form-label">Fees Paid (₹)</label>
+                        <input type="number" class="form-control" id="feesPaidInput" min="0" step="0.01">
+                    </div>
+
+                    <div class="col-12">
+                        <div class="calc-box">
+                            <i class="bi bi-calculator me-2"></i>
+                            Calculated Pending Fees:
+                            <strong id="calcPending">₹0.00</strong>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+
+                    <button type="submit" id="addBtn" class="btn btn-primary">
+                        <i class="bi bi-person-plus me-1"></i>
+                        <span id="addBtnText">Add Student</span>
+                    </button>
+
+                    <button type="button" id="resetBtn" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+                    </button>
+
+                </div>
+
+            </form>
+        </section>
+
+        <!-- Student Details -->
+        <section class="panel">
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+
+                <h2 class="h4 fw-bold mb-0">
+                    <i class="bi bi-people me-2 text-primary"></i>
+                    Students
+                </h2>
+
+                <div class="input-group search-group">
+
+                    <input type="text" class="form-control" id="searchInput" placeholder="Search by name">
+
+                    <button type="button" class="btn btn-outline-primary" id="searchBtn">
+                        <i class="bi bi-search"></i>
+                    </button>
+
+                    <button type="button" class="btn btn-outline-secondary" id="clearSearchBtn">
+                        Clear
+                    </button>
+
+                </div>
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Room</th>
+                            <th>Admission</th>
+                            <th class="text-end">Total</th>
+                            <th class="text-end">Paid</th>
+                            <th class="text-end">Pending</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="studentTableBody">
+                        <tr>
+                            <td colspan="8" class="text-center text-secondary">
+                                Loading...
+                            </td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal" id="deleteModal" tabindex="-1" role="dialog"
+         aria-modal="true" style="display:none">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+
+                    <h5 class="modal-title text-danger">
+                        <i class="bi bi-trash me-2"></i>
+                        Delete Student
+                    </h5>
+
+                    <button type="button" class="btn-close" id="deleteCloseX" aria-label="Close"></button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <p class="mb-3">
+                        Are you sure you want to delete this student?
+                        This cannot be undone.
+                    </p>
+
+                    <table class="table table-sm mb-0">
+
+                        <tbody>
+
+                            <tr>
+                                <th style="width:40%">ID</th>
+                                <td id="delId"></td>
+                            </tr>
+
+                            <tr>
+                                <th>Student Name</th>
+                                <td id="delName"></td>
+                            </tr>
+
+                            <tr>
+                                <th>Room Number</th>
+                                <td id="delRoom"></td>
+                            </tr>
+
+                            <tr>
+                                <th>Admission Date</th>
+                                <td id="delDate"></td>
+                            </tr>
+
+                            <tr>
+                                <th>Total Fees</th>
+                                <td id="delTotal"></td>
+                            </tr>
+
+                            <tr>
+                                <th>Fees Paid</th>
+                                <td id="delPaid"></td>
+                            </tr>
+
+                            <tr>
+                                <th>Pending Fees</th>
+                                <td id="delPending" class="fw-bold"></td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button" class="btn btn-outline-secondary" id="deleteCancelBtn">
+                        Cancel
+                    </button>
+
+                    <button type="button" class="btn btn-danger" id="deleteConfirmBtn">
+                        <i class="bi bi-trash me-1"></i>Delete
+                    </button>
+
+                </div>
+
+            </div>
+        </div>
     </div>
-  </nav>
 
-  <main class="container py-4">
-    <div class="d-flex justify-content-between align-items-start mb-4">
-      <div>
-        <h1 class="h2 fw-bold mb-1">Dashboard</h1>
-        <p class="text-secondary mb-0">Manage hostel students, fees and reports.</p>
-      </div>
-      <button type="button" id="refreshBtn" class="btn btn-primary"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
-    </div>
+    <!-- JavaScript -->
+    <script src="js/app.js"></script>
 
-    <div id="alertBox"></div>
-
-    <div class="row g-3 mb-4">
-      <div class="col-md-3"><div class="stat-card"><div class="d-flex justify-content-between"><span class="stat-label">Total Students</span><i class="bi bi-people stat-icon"></i></div><div class="stat-value" id="totalStudents">0</div></div></div>
-      <div class="col-md-3"><div class="stat-card"><div class="d-flex justify-content-between"><span class="stat-label">Total Hostel Fees</span><i class="bi bi-cash-stack stat-icon"></i></div><div class="stat-value" id="totalFees">₹0.00</div></div></div>
-      <div class="col-md-3"><div class="stat-card"><div class="d-flex justify-content-between"><span class="stat-label">Fees Collected</span><i class="bi bi-wallet2 stat-icon"></i></div><div class="stat-value" id="feesCollected">₹0.00</div></div></div>
-      <div class="col-md-3"><div class="stat-card"><div class="d-flex justify-content-between"><span class="stat-label">Pending Fees</span><i class="bi bi-exclamation-circle stat-icon"></i></div><div class="stat-value" id="pendingFees">₹0.00</div></div></div>
-    </div>
-
-    <section class="panel mb-4">
-      <h2 class="h4 fw-bold mb-1" id="formTitle">Student Registration</h2>
-      <p class="text-secondary small mb-3">Enter student and fee details.</p>
-
-      <form id="studentForm" novalidate>
-        <input type="hidden" id="studentId">
-        <div class="row g-3">
-          <div class="col-md-6">
-            <label for="studentName" class="form-label">Student Name</label>
-            <input type="text" class="form-control" id="studentName" maxlength="100">
-          </div>
-          <div class="col-md-6">
-            <label for="roomNumber" class="form-label">Room Number</label>
-            <input type="text" class="form-control" id="roomNumber" placeholder="Example: 101" maxlength="20">
-          </div>
-          <div class="col-md-4">
-            <label for="admissionDate" class="form-label">Admission Date</label>
-            <input type="date" class="form-control" id="admissionDate">
-          </div>
-          <div class="col-md-4">
-            <label for="totalFeesInput" class="form-label">Total Fees (₹)</label>
-            <input type="number" class="form-control" id="totalFeesInput" min="0" step="0.01">
-          </div>
-          <div class="col-md-4">
-            <label for="feesPaidInput" class="form-label">Fees Paid (₹)</label>
-            <input type="number" class="form-control" id="feesPaidInput" min="0" step="0.01">
-          </div>
-          <div class="col-12">
-            <div class="calc-box">Calculated Pending Fees: <strong id="calcPending">₹0.00</strong></div>
-          </div>
-        </div>
-        <div class="mt-3 d-flex gap-2">
-          <button type="submit" id="addBtn" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i><span id="addBtnText">Add Student</span></button>
-          <button type="button" id="resetBtn" class="btn btn-outline-secondary">Reset</button>
-        </div>
-      </form>
-    </section>
-
-    <section class="panel">
-      <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-        <h2 class="h4 fw-bold mb-0">Students</h2>
-        <div class="input-group search-group">
-          <input type="text" class="form-control" id="searchInput" placeholder="Search by name">
-          <button type="button" class="btn btn-outline-primary" id="searchBtn"><i class="bi bi-search"></i></button>
-          <button type="button" class="btn btn-outline-secondary" id="clearSearchBtn">Clear</button>
-        </div>
-      </div>
-      <div class="table-responsive">
-        <table class="table align-middle">
-          <thead>
-            <tr><th>ID</th><th>Name</th><th>Room</th><th>Admission</th><th class="text-end">Total</th><th class="text-end">Paid</th><th class="text-end">Pending</th><th class="text-end">Actions</th></tr>
-          </thead>
-          <tbody id="studentTableBody"><tr><td colspan="8" class="text-center text-secondary">Loading...</td></tr></tbody>
-        </table>
-      </div>
-    </section>
-  </main>
-
-  <!-- Delete confirmation: shows the student's details before deleting -->
-  <div class="modal" id="deleteModal" tabindex="-1" role="dialog" aria-modal="true" style="display:none">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title text-danger"><i class="bi bi-trash me-2"></i>Delete Student</h5>
-          <button type="button" class="btn-close" id="deleteCloseX" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          <p class="mb-3">Are you sure you want to delete this student? This cannot be undone.</p>
-          <table class="table table-sm mb-0">
-            <tbody>
-              <tr><th style="width:40%">ID</th><td id="delId"></td></tr>
-              <tr><th>Student Name</th><td id="delName"></td></tr>
-              <tr><th>Room Number</th><td id="delRoom"></td></tr>
-              <tr><th>Admission Date</th><td id="delDate"></td></tr>
-              <tr><th>Total Fees</th><td id="delTotal"></td></tr>
-              <tr><th>Fees Paid</th><td id="delPaid"></td></tr>
-              <tr><th>Pending Fees</th><td id="delPending" class="fw-bold"></td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-outline-secondary" id="deleteCancelBtn">Cancel</button>
-          <button type="button" class="btn btn-danger" id="deleteConfirmBtn"><i class="bi bi-trash me-1"></i>Delete</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script src="js/app.js"></script>
 </body>
 </html>
