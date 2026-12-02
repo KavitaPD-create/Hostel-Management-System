@@ -270,80 +270,6 @@ Content-Type: application/json
   "feesPaid": 20000
 }
 ```
-
-### Get All Students
-
-```http
-GET /api/v1/hostel-students
-```
-
-### Get Student by ID
-
-```http
-GET /api/v1/hostel-students/1
-```
-
-### Update Student
-
-```http
-PUT /api/v1/hostel-students/1
-Content-Type: application/json
-```
-
-**JSON Body:**
-
-```json
-{
-  "studentName": "Rahul Sharma",
-  "roomNumber": "102",
-  "admissionDate": "2026-01-15",
-  "totalFees": 50000,
-  "feesPaid": 30000
-}
-```
-
-### Delete Student
-
-```http
-DELETE /api/v1/hostel-students/1
-```
-
-### Search Students
-
-```http
-GET /api/v1/hostel-students/search?name=Rahul
-```
-
-### Get Students by Room
-
-```http
-GET /api/v1/hostel-students/room/101
-```
-
-### Get Dashboard Summary
-
-```http
-GET /api/v1/hostel-students/summary
-```
-
-The summary endpoint provides student count and fee information.
-
-## Fee Calculation
-
-Pending fees are calculated automatically:
-
-```text
-Pending Fees = Total Fees - Fees Paid
-```
-
-Example:
-
-```text
-Total Fees    = ₹50,000
-Fees Paid     = ₹20,000
-Pending Fees  = ₹30,000
-```
-
 The dashboard displays total hostel fees, fees collected, and pending fees.
 
 ## Deployment
@@ -369,47 +295,6 @@ SPRING_PROFILES_ACTIVE=h2
 8. Deploy the application.
 
 **Deployment note:** H2 in-memory storage is suitable for testing and demonstrations, but it is not persistent. For production, configure a persistent database such as MySQL or PostgreSQL and provide the appropriate database connection settings.
-
-## Troubleshooting
-
-**1. MySQL connection error**
-
-- Check that MySQL is running.
-- Verify database credentials.
-- Confirm that MySQL is listening on port `3306`.
-- Ensure the database user has the required permissions.
-
-**2. Port 8080 already in use**
-
-Stop the other application using port 8080 or configure another server port.
-
-**3. Maven dependency errors**
-
-Run:
-
-```bash
-mvn clean install -U
-```
-
-**4. Dashboard cannot connect to backend**
-
-- Start the Spring Boot application.
-- Open the dashboard through the application URL.
-- Verify that the REST API is accessible.
-- When deployed, ensure the frontend uses relative API paths so it communicates with the same server.
-
-**5. Data disappears after restart**
-
-This is expected when using the H2 in-memory profile. Use a persistent database for permanent storage.
-
-## Future Improvements
-
-- Admin authentication and authorization.
-- Room availability and allocation management.
-- Student check-in and check-out.
-- Payment history and receipts.
-- Reports and analytics.
-- Database-backed user management.
 
 ## Author
 
