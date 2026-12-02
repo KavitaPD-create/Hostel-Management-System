@@ -1,12 +1,7 @@
 /* Hostel Management dashboard - vanilla JS + Fetch API */
-// Works when opened at http://localhost:8080/ (same server) AND when opened from
-// a file or another port (Live Server etc.) - it then calls the backend on 8080.
-const API_BASE = (typeof window !== 'undefined' && typeof window.HOSTEL_API_BASE === 'string')
-  ? window.HOSTEL_API_BASE
-  : ((typeof location !== 'undefined' && location.protocol.startsWith('http') && location.port === '8080')
-      ? '' : 'http://localhost:8080');
-const API = API_BASE + '/api/v1/hostel-students';
-
+// Render deployment: frontend and backend run on the same server
+const API_BASE = '';
+const API = '/api/v1/hostel-students';
 /* ---------- pure helpers (also unit-tested in Node) ---------- */
 function toNumber(v) {
   const n = parseFloat(v);
