@@ -1,3 +1,4 @@
+
 package com.hostel.model;
 
 import jakarta.persistence.*;
@@ -15,6 +16,10 @@ public class HostelStudent {
     private Long id;
 
     @NotBlank(message = "Student name is required")
+    @Pattern(
+        regexp = "^[A-Za-z][A-Za-z .'-]*$",
+        message = "Student name must contain letters only. Numbers are not allowed."
+    )
     @Column(name = "student_name", nullable = false, length = 100)
     private String studentName;
 
@@ -36,7 +41,7 @@ public class HostelStudent {
     @Column(name = "fees_paid", nullable = false, precision = 12, scale = 2)
     private BigDecimal feesPaid;
 
-    // Always calculated on the server: totalFees - feesPaid
+    // Calculate pending fees automatically
     @Column(name = "pending_fees", nullable = false, precision = 12, scale = 2)
     private BigDecimal pendingFees = BigDecimal.ZERO;
 
@@ -48,18 +53,59 @@ public class HostelStudent {
         }
     }
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-    public String getStudentName() { return studentName; }
-    public void setStudentName(String studentName) { this.studentName = studentName; }
-    public String getRoomNumber() { return roomNumber; }
-    public void setRoomNumber(String roomNumber) { this.roomNumber = roomNumber; }
-    public LocalDate getAdmissionDate() { return admissionDate; }
-    public void setAdmissionDate(LocalDate admissionDate) { this.admissionDate = admissionDate; }
-    public BigDecimal getTotalFees() { return totalFees; }
-    public void setTotalFees(BigDecimal totalFees) { this.totalFees = totalFees; }
-    public BigDecimal getFeesPaid() { return feesPaid; }
-    public void setFeesPaid(BigDecimal feesPaid) { this.feesPaid = feesPaid; }
-    public BigDecimal getPendingFees() { return pendingFees; }
-    public void setPendingFees(BigDecimal pendingFees) { this.pendingFees = pendingFees; }
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getStudentName() {
+        return studentName;
+    }
+
+    public void setStudentName(String studentName) {
+        this.studentName = studentName;
+    }
+
+    public String getRoomNumber() {
+        return roomNumber;
+    }
+
+    public void setRoomNumber(String roomNumber) {
+        this.roomNumber = roomNumber;
+    }
+
+    public LocalDate getAdmissionDate() {
+        return admissionDate;
+    }
+
+    public void setAdmissionDate(LocalDate admissionDate) {
+        this.admissionDate = admissionDate;
+    }
+
+    public BigDecimal getTotalFees() {
+        return totalFees;
+    }
+
+    public void setTotalFees(BigDecimal totalFees) {
+        this.totalFees = totalFees;
+    }
+
+    public BigDecimal getFeesPaid() {
+        return feesPaid;
+    }
+
+    public void setFeesPaid(BigDecimal feesPaid) {
+        this.feesPaid = feesPaid;
+    }
+
+    public BigDecimal getPendingFees() {
+        return pendingFees;
+    }
+
+    public void setPendingFees(BigDecimal pendingFees) {
+        this.pendingFees = pendingFees;
+    }
 }
