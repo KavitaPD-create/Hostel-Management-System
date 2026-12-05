@@ -1,12 +1,15 @@
 
 /* Hostel Management dashboard - vanilla JS + Fetch API */
 
-const API_BASE = (typeof window !== 'undefined' && typeof window.HOSTEL_API_BASE === 'string')
-  ? window.HOSTEL_API_BASE
-  : ((typeof location !== 'undefined' && location.protocol.startsWith('http') && location.port === '8080')
-      ? '' : 'http://localhost:8080');
+
+const API_BASE =
+  (typeof window !== 'undefined' &&
+   typeof window.HOSTEL_API_BASE === 'string')
+    ? window.HOSTEL_API_BASE
+    : '';
 
 const API = API_BASE + '/api/v1/hostel-students';
+
 
 /* ---------- pure helpers ---------- */
 
@@ -26,20 +29,27 @@ function formatINR(v) {
   });
 }
 
-/* Student name validation */
+
+/* ---------- validation ---------- */
+
 function validateStudent(s) {
-  const namePattern = /^[A-Za-z][A-Za-z .'-]*$/;
+  const namePattern = /^[\p{L}\s]+$/u;
+  const roomPattern = /^\d+$/;
 
   if (!s.studentName.trim()) {
     return 'Student name is required';
   }
 
   if (!namePattern.test(s.studentName.trim())) {
-    return 'Student name must contain letters only. Numbers are not allowed.';
+    return 'Student name should contain only alphabets and spaces';
   }
 
   if (!s.roomNumber.trim()) {
-    return 'Room number is required';
+    return 'Please select a room number';
+  }
+
+  if (!roomPattern.test(s.roomNumber.trim())) {
+    return 'Room number must contain digits only';
   }
 
   if (!s.admissionDate) {
@@ -61,6 +71,7 @@ function validateStudent(s) {
   return null;
 }
 
+
 function buildPayload(s) {
   return {
     studentName: s.studentName.trim(),
@@ -71,6 +82,7 @@ function buildPayload(s) {
   };
 }
 
+
 function escapeHtml(t) {
   return String(t).replace(/[&<>"']/g, c => ({
     '&': '&amp;',
@@ -80,6 +92,7 @@ function escapeHtml(t) {
     "'": '&#39;'
   }[c]));
 }
+
 
 /* ---------- UI ---------- */
 
@@ -100,6 +113,7 @@ if (typeof document !== 'undefined' && document.getElementById('studentForm')) {
       $('alertBox').innerHTML = '';
     }, 5000);
   }
+
 
   async function request(url, options) {
     let res;
@@ -134,6 +148,7 @@ if (typeof document !== 'undefined' && document.getElementById('studentForm')) {
     return data;
   }
 
+
   function readForm() {
     return {
       studentName: $('studentName').value,
@@ -144,6 +159,7 @@ if (typeof document !== 'undefined' && document.getElementById('studentForm')) {
     };
   }
 
+
   function updateCalc() {
     $('calcPending').textContent = formatINR(
       calcPending(
@@ -153,6 +169,7 @@ if (typeof document !== 'undefined' && document.getElementById('studentForm')) {
     );
   }
 
+
   function resetForm() {
     $('studentForm').reset();
     $('studentId').value = '';
@@ -160,6 +177,7 @@ if (typeof document !== 'undefined' && document.getElementById('studentForm')) {
     $('addBtnText').textContent = 'Add Student';
     updateCalc();
   }
+
 
   async function loadSummary() {
     const s = await request(API + '/summary');
@@ -169,6 +187,7 @@ if (typeof document !== 'undefined' && document.getElementById('studentForm')) {
     $('feesCollected').textContent = formatINR(s.feesCollected);
     $('pendingFees').textContent = formatINR(s.pendingFees);
   }
+
 
   function renderTable(list) {
     const body = $('studentTableBody');
@@ -199,6 +218,7 @@ if (typeof document !== 'undefined' && document.getElementById('studentForm')) {
     ).join('');
   }
 
+
   async function loadStudents(query) {
     const url = query
       ? API + '/search?name=' + encodeURIComponent(query)
@@ -207,6 +227,7 @@ if (typeof document !== 'undefined' && document.getElementById('studentForm')) {
     cache = await request(url);
     renderTable(cache);
   }
+
 
   async function refreshAll() {
     try {
@@ -221,6 +242,7 @@ if (typeof document !== 'undefined' && document.getElementById('studentForm')) {
         '<tr><td colspan="8" class="text-center text-danger">Could not load data</td></tr>';
     }
   }
+
 
   async function onSubmit(ev) {
     ev.preventDefault();
@@ -263,6 +285,7 @@ if (typeof document !== 'undefined' && document.getElementById('studentForm')) {
     }
   }
 
+
   function startEdit(id) {
     const s = cache.find(x => String(x.id) === String(id));
 
@@ -270,7 +293,24 @@ if (typeof document !== 'undefined' && document.getElementById('studentForm')) {
 
     $('studentId').value = s.id;
     $('studentName').value = s.studentName;
-    $('roomNumber').value = s.roomNumber;
+
+    // Select the saved room number.
+    // Add it temporarily if it is not already in the dropdown.
+    const roomSelect = $('roomNumber');
+    const savedRoom = String(s.roomNumber);
+
+    const roomExists = Array.from(roomSelect.options)
+      .some(option => option.value === savedRoom);
+
+    if (!roomExists) {
+      const option = document.createElement('option');
+      option.value = savedRoom;
+      option.textContent = savedRoom;
+      roomSelect.appendChild(option);
+    }
+
+    roomSelect.value = savedRoom;
+
     $('admissionDate').value = s.admissionDate;
     $('totalFeesInput').value = s.totalFees;
     $('feesPaidInput').value = s.feesPaid;
@@ -286,7 +326,9 @@ if (typeof document !== 'undefined' && document.getElementById('studentForm')) {
     });
   }
 
+
   let pendingDeleteId = null;
+
 
   function openDeleteModal(id) {
     const s = cache.find(x => String(x.id) === String(id));
@@ -319,6 +361,7 @@ if (typeof document !== 'undefined' && document.getElementById('studentForm')) {
     }
   }
 
+
   function closeDeleteModal() {
     pendingDeleteId = null;
 
@@ -335,6 +378,7 @@ if (typeof document !== 'undefined' && document.getElementById('studentForm')) {
       bd.remove();
     }
   }
+
 
   async function confirmDelete() {
     const id = pendingDeleteId;
@@ -364,7 +408,8 @@ if (typeof document !== 'undefined' && document.getElementById('studentForm')) {
     }
   }
 
-  /* Event listeners */
+
+  /* ---------- Event listeners ---------- */
 
   $('studentForm').addEventListener('submit', onSubmit);
 
@@ -432,7 +477,8 @@ if (typeof document !== 'undefined' && document.getElementById('studentForm')) {
   refreshAll();
 }
 
-/* Export helpers for testing */
+
+/* ---------- Export helpers for testing ---------- */
 
 if (typeof module !== 'undefined') {
   module.exports = {
