@@ -304,7 +304,7 @@ GitHub Repository:
 https://github.com/KavitaPD-create/Hostel-Management-System
 
 Live Website : 
-https://hostel-management-system-5-v2rc.onrender.com
+https://hostel-management-system-7-o24c.onrender.com/
 
 
 ## License
