@@ -1,13 +1,8 @@
 
 /* Hostel Management dashboard - vanilla JS + Fetch API */
 
-const API_BASE = (typeof window !== 'undefined' && typeof window.HOSTEL_API_BASE === 'string')
-  ? window.HOSTEL_API_BASE
-  : ((typeof location !== 'undefined' && location.protocol.startsWith('http') && location.port === '8080')
-      ? '' : 'http://localhost:8080');
 
-const API = API_BASE + '/api/v1/hostel-students';
-
+const API = '/api/v1/hostel-students';
 
 /* ---------- pure helpers ---------- */
 
@@ -31,7 +26,7 @@ function formatINR(v) {
 /* ---------- validation ---------- */
 
 function validateStudent(s) {
-  const namePattern = /^[\p{L}\s]+$/u;
+  const namePattern = /^[\p{L}][\p{L}\s.'-]*$/u;
   const roomPattern = /^\d+$/;
 
   if (!s.studentName.trim()) {
@@ -119,11 +114,11 @@ if (typeof document !== 'undefined' && document.getElementById('studentForm')) {
     try {
       res = await fetch(url, options);
     } catch (e) {
-      throw new Error(
-        'Cannot reach the backend at ' +
-        (API_BASE || location.origin) +
-        '. Start the Spring Boot app first.'
-      );
+		throw new Error(
+		  'Cannot connect to the API at ' +
+		  location.origin +
+		  '. Please try again.'
+		);
     }
 
     let data = null;
