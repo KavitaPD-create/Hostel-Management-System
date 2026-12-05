@@ -1,32 +1,75 @@
+
 /* Hostel Management dashboard - vanilla JS + Fetch API */
-// Works when opened at http://localhost:8080/ (same server) AND when opened from
-// a file or another port (Live Server etc.) - it then calls the backend on 8080.
+
 const API_BASE = (typeof window !== 'undefined' && typeof window.HOSTEL_API_BASE === 'string')
   ? window.HOSTEL_API_BASE
   : ((typeof location !== 'undefined' && location.protocol.startsWith('http') && location.port === '8080')
       ? '' : 'http://localhost:8080');
+
 const API = API_BASE + '/api/v1/hostel-students';
 
-/* ---------- pure helpers (also unit-tested in Node) ---------- */
+
+/* ---------- pure helpers ---------- */
+
 function toNumber(v) {
   const n = parseFloat(v);
   return Number.isFinite(n) ? n : 0;
 }
+
 function calcPending(total, paid) {
   return Math.round((toNumber(total) - toNumber(paid)) * 100) / 100;
 }
+
 function formatINR(v) {
-  return '₹' + toNumber(v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return '₹' + toNumber(v).toLocaleString('en-IN', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
 }
+
+
+/* ---------- validation ---------- */
+
 function validateStudent(s) {
-  if (!s.studentName.trim()) return 'Student name is required';
-  if (!s.roomNumber.trim()) return 'Room number is required';
-  if (!s.admissionDate) return 'Admission date is required';
-  if (s.totalFeesRaw === '' || toNumber(s.totalFeesRaw) < 0) return 'Enter valid total fees';
-  if (s.feesPaidRaw === '' || toNumber(s.feesPaidRaw) < 0) return 'Enter valid fees paid';
-  if (toNumber(s.feesPaidRaw) > toNumber(s.totalFeesRaw)) return 'Fees paid cannot be greater than total fees';
+  const namePattern = /^[\p{L}\s]+$/u;
+  const roomPattern = /^\d+$/;
+
+  if (!s.studentName.trim()) {
+    return 'Student name is required';
+  }
+
+  if (!namePattern.test(s.studentName.trim())) {
+    return 'Student name should contain only alphabets and spaces';
+  }
+
+  if (!s.roomNumber.trim()) {
+    return 'Please select a room number';
+  }
+
+  if (!roomPattern.test(s.roomNumber.trim())) {
+    return 'Room number must contain digits only';
+  }
+
+  if (!s.admissionDate) {
+    return 'Admission date is required';
+  }
+
+  if (s.totalFeesRaw === '' || toNumber(s.totalFeesRaw) < 0) {
+    return 'Enter valid total fees';
+  }
+
+  if (s.feesPaidRaw === '' || toNumber(s.feesPaidRaw) < 0) {
+    return 'Enter valid fees paid';
+  }
+
+  if (toNumber(s.feesPaidRaw) > toNumber(s.totalFeesRaw)) {
+    return 'Fees paid cannot be greater than total fees';
+  }
+
   return null;
 }
+
+
 function buildPayload(s) {
   return {
     studentName: s.studentName.trim(),
@@ -36,39 +79,73 @@ function buildPayload(s) {
     feesPaid: toNumber(s.feesPaidRaw)
   };
 }
+
+
 function escapeHtml(t) {
-  return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  return String(t).replace(/[&<>"']/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[c]));
 }
 
+
 /* ---------- UI ---------- */
+
 if (typeof document !== 'undefined' && document.getElementById('studentForm')) {
+
   const $ = id => document.getElementById(id);
   let cache = [];
 
   function showAlert(msg, type) {
     $('alertBox').innerHTML =
-      '<div class="alert alert-' + type + ' alert-dismissible fade show" role="alert">' + escapeHtml(msg) +
+      '<div class="alert alert-' + type + ' alert-dismissible fade show" role="alert">' +
+      escapeHtml(msg) +
       '<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>';
+
     clearTimeout(showAlert.t);
-    showAlert.t = setTimeout(() => { $('alertBox').innerHTML = ''; }, 5000);
+
+    showAlert.t = setTimeout(() => {
+      $('alertBox').innerHTML = '';
+    }, 5000);
   }
+
 
   async function request(url, options) {
     let res;
+
     try {
       res = await fetch(url, options);
     } catch (e) {
-      throw new Error('Cannot reach the backend at ' + (API_BASE || location.origin) +
-        '. Start the Spring Boot app (and MySQL) first.');
+      throw new Error(
+        'Cannot reach the backend at ' +
+        (API_BASE || location.origin) +
+        '. Start the Spring Boot app first.'
+      );
     }
+
     let data = null;
     const text = await res.text();
-    if (text) { try { data = JSON.parse(text); } catch (e) { data = null; } }
-    if (!res.ok) {
-      throw new Error((data && data.message) || ('Request failed (' + res.status + ')'));
+
+    if (text) {
+      try {
+        data = JSON.parse(text);
+      } catch (e) {
+        data = null;
+      }
     }
+
+    if (!res.ok) {
+      throw new Error(
+        (data && data.message) || ('Request failed (' + res.status + ')')
+      );
+    }
+
     return data;
   }
+
 
   function readForm() {
     return {
@@ -80,9 +157,16 @@ if (typeof document !== 'undefined' && document.getElementById('studentForm')) {
     };
   }
 
+
   function updateCalc() {
-    $('calcPending').textContent = formatINR(calcPending($('totalFeesInput').value, $('feesPaidInput').value));
+    $('calcPending').textContent = formatINR(
+      calcPending(
+        $('totalFeesInput').value,
+        $('feesPaidInput').value
+      )
+    );
   }
+
 
   function resetForm() {
     $('studentForm').reset();
@@ -92,20 +176,26 @@ if (typeof document !== 'undefined' && document.getElementById('studentForm')) {
     updateCalc();
   }
 
+
   async function loadSummary() {
     const s = await request(API + '/summary');
+
     $('totalStudents').textContent = s.totalStudents;
     $('totalFees').textContent = formatINR(s.totalHostelFees);
     $('feesCollected').textContent = formatINR(s.feesCollected);
     $('pendingFees').textContent = formatINR(s.pendingFees);
   }
 
+
   function renderTable(list) {
     const body = $('studentTableBody');
+
     if (!list.length) {
-      body.innerHTML = '<tr><td colspan="8" class="text-center text-secondary">No students found</td></tr>';
+      body.innerHTML =
+        '<tr><td colspan="8" class="text-center text-secondary">No students found</td></tr>';
       return;
     }
+
     body.innerHTML = list.map(s =>
       '<tr>' +
       '<td>' + s.id + '</td>' +
@@ -114,74 +204,137 @@ if (typeof document !== 'undefined' && document.getElementById('studentForm')) {
       '<td>' + escapeHtml(s.admissionDate) + '</td>' +
       '<td class="text-end">' + formatINR(s.totalFees) + '</td>' +
       '<td class="text-end">' + formatINR(s.feesPaid) + '</td>' +
-      '<td class="text-end ' + (s.pendingFees > 0 ? 'text-danger' : 'text-success') + '">' + formatINR(s.pendingFees) + '</td>' +
+      '<td class="text-end ' +
+        (s.pendingFees > 0 ? 'text-danger' : 'text-success') +
+        '">' + formatINR(s.pendingFees) + '</td>' +
       '<td class="text-end">' +
-        '<button type="button" class="btn btn-sm btn-outline-primary me-1" data-action="edit" data-id="' + s.id + '"><i class="bi bi-pencil"></i></button>' +
-        '<button type="button" class="btn btn-sm btn-outline-danger" data-action="delete" data-id="' + s.id + '"><i class="bi bi-trash"></i></button>' +
-      '</td></tr>').join('');
+        '<button type="button" class="btn btn-sm btn-outline-primary me-1" data-action="edit" data-id="' +
+        s.id + '"><i class="bi bi-pencil"></i></button>' +
+        '<button type="button" class="btn btn-sm btn-outline-danger" data-action="delete" data-id="' +
+        s.id + '"><i class="bi bi-trash"></i></button>' +
+      '</td></tr>'
+    ).join('');
   }
 
+
   async function loadStudents(query) {
-    const url = query ? API + '/search?name=' + encodeURIComponent(query) : API;
+    const url = query
+      ? API + '/search?name=' + encodeURIComponent(query)
+      : API;
+
     cache = await request(url);
     renderTable(cache);
   }
 
+
   async function refreshAll() {
     try {
-      await Promise.all([loadSummary(), loadStudents($('searchInput').value.trim())]);
+      await Promise.all([
+        loadSummary(),
+        loadStudents($('searchInput').value.trim())
+      ]);
     } catch (e) {
       showAlert(e.message, 'danger');
-      $('studentTableBody').innerHTML = '<tr><td colspan="8" class="text-center text-danger">Could not load data</td></tr>';
+
+      $('studentTableBody').innerHTML =
+        '<tr><td colspan="8" class="text-center text-danger">Could not load data</td></tr>';
     }
   }
 
+
   async function onSubmit(ev) {
     ev.preventDefault();
+
     const form = readForm();
     const err = validateStudent(form);
-    if (err) { showAlert(err, 'warning'); return; }
+
+    if (err) {
+      showAlert(err, 'warning');
+      return;
+    }
 
     const id = $('studentId').value;
     const btn = $('addBtn');
+
     btn.disabled = true;
+
     try {
       await request(id ? API + '/' + id : API, {
         method: id ? 'PUT' : 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json'
+        },
         body: JSON.stringify(buildPayload(form))
       });
-      showAlert(id ? 'Student updated successfully' : 'Student added successfully', 'success');
+
+      showAlert(
+        id ? 'Student updated successfully' : 'Student added successfully',
+        'success'
+      );
+
       resetForm();
       await refreshAll();
+
     } catch (e) {
       showAlert(e.message, 'danger');
+
     } finally {
       btn.disabled = false;
     }
   }
 
+
   function startEdit(id) {
     const s = cache.find(x => String(x.id) === String(id));
+
     if (!s) return;
+
     $('studentId').value = s.id;
     $('studentName').value = s.studentName;
-    $('roomNumber').value = s.roomNumber;
+
+    // Select the saved room number.
+    // Add it temporarily if it is not already in the dropdown.
+    const roomSelect = $('roomNumber');
+    const savedRoom = String(s.roomNumber);
+
+    const roomExists = Array.from(roomSelect.options)
+      .some(option => option.value === savedRoom);
+
+    if (!roomExists) {
+      const option = document.createElement('option');
+      option.value = savedRoom;
+      option.textContent = savedRoom;
+      roomSelect.appendChild(option);
+    }
+
+    roomSelect.value = savedRoom;
+
     $('admissionDate').value = s.admissionDate;
     $('totalFeesInput').value = s.totalFees;
     $('feesPaidInput').value = s.feesPaid;
+
     $('formTitle').textContent = 'Edit Student';
     $('addBtnText').textContent = 'Update Student';
+
     updateCalc();
-    window.scrollTo({ top: $('studentForm').offsetTop - 80, behavior: 'smooth' });
+
+    window.scrollTo({
+      top: $('studentForm').offsetTop - 80,
+      behavior: 'smooth'
+    });
   }
+
 
   let pendingDeleteId = null;
 
+
   function openDeleteModal(id) {
     const s = cache.find(x => String(x.id) === String(id));
+
     if (!s) return;
+
     pendingDeleteId = s.id;
+
     $('delId').textContent = s.id;
     $('delName').textContent = s.studentName;
     $('delRoom').textContent = s.roomNumber;
@@ -189,74 +342,148 @@ if (typeof document !== 'undefined' && document.getElementById('studentForm')) {
     $('delTotal').textContent = formatINR(s.totalFees);
     $('delPaid').textContent = formatINR(s.feesPaid);
     $('delPending').textContent = formatINR(s.pendingFees);
+
     const modal = $('deleteModal');
+
     modal.style.display = 'block';
     modal.classList.add('show');
     document.body.classList.add('modal-open');
+
     if (!$('deleteBackdrop')) {
       const bd = document.createElement('div');
+
       bd.id = 'deleteBackdrop';
       bd.className = 'modal-backdrop show';
+
       document.body.appendChild(bd);
     }
   }
 
+
   function closeDeleteModal() {
     pendingDeleteId = null;
+
     const modal = $('deleteModal');
+
     modal.classList.remove('show');
     modal.style.display = 'none';
+
     document.body.classList.remove('modal-open');
+
     const bd = $('deleteBackdrop');
-    if (bd) bd.remove();
+
+    if (bd) {
+      bd.remove();
+    }
   }
+
 
   async function confirmDelete() {
     const id = pendingDeleteId;
+
     if (id === null) return;
+
     const btn = $('deleteConfirmBtn');
     btn.disabled = true;
+
     try {
-      await request(API + '/' + id, { method: 'DELETE' });
+      await request(API + '/' + id, {
+        method: 'DELETE'
+      });
+
       closeDeleteModal();
+
       showAlert('Student deleted successfully', 'success');
+
       await refreshAll();
+
     } catch (e) {
       closeDeleteModal();
       showAlert(e.message, 'danger');
+
     } finally {
       btn.disabled = false;
     }
   }
 
+
+  /* ---------- Event listeners ---------- */
+
   $('studentForm').addEventListener('submit', onSubmit);
+
   $('resetBtn').addEventListener('click', resetForm);
+
   $('refreshBtn').addEventListener('click', refreshAll);
+
   $('totalFeesInput').addEventListener('input', updateCalc);
+
   $('feesPaidInput').addEventListener('input', updateCalc);
+
   $('searchBtn').addEventListener('click', refreshAll);
-  $('clearSearchBtn').addEventListener('click', () => { $('searchInput').value = ''; refreshAll(); });
-  $('searchInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); refreshAll(); } });
+
+  $('clearSearchBtn').addEventListener('click', () => {
+    $('searchInput').value = '';
+    refreshAll();
+  });
+
+  $('searchInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      refreshAll();
+    }
+  });
+
   $('studentTableBody').addEventListener('click', ev => {
     const b = ev.target.closest('button[data-action]');
+
     if (!b) return;
-    if (b.dataset.action === 'edit') startEdit(b.dataset.id);
-    if (b.dataset.action === 'delete') openDeleteModal(b.dataset.id);
+
+    if (b.dataset.action === 'edit') {
+      startEdit(b.dataset.id);
+    }
+
+    if (b.dataset.action === 'delete') {
+      openDeleteModal(b.dataset.id);
+    }
   });
 
   $('deleteConfirmBtn').addEventListener('click', confirmDelete);
+
   $('deleteCancelBtn').addEventListener('click', closeDeleteModal);
+
   $('deleteCloseX').addEventListener('click', closeDeleteModal);
-  $('deleteModal').addEventListener('click', ev => { if (ev.target === $('deleteModal')) closeDeleteModal(); });
-  document.addEventListener('keydown', ev => { if (ev.key === 'Escape') closeDeleteModal(); });
+
+  $('deleteModal').addEventListener('click', ev => {
+    if (ev.target === $('deleteModal')) {
+      closeDeleteModal();
+    }
+  });
+
+  document.addEventListener('keydown', ev => {
+    if (ev.key === 'Escape') {
+      closeDeleteModal();
+    }
+  });
+
   $('alertBox').addEventListener('click', ev => {
-    if (ev.target.closest('.btn-close')) $('alertBox').innerHTML = '';
+    if (ev.target.closest('.btn-close')) {
+      $('alertBox').innerHTML = '';
+    }
   });
 
   updateCalc();
   refreshAll();
 }
 
+
+/* ---------- Export helpers for testing ---------- */
+
 if (typeof module !== 'undefined') {
-  module.exports = { toNumber, calcPending, formatINR, validateStudent, buildPayload };
+  module.exports = {
+    toNumber,
+    calcPending,
+    formatINR,
+    validateStudent,
+    buildPayload
+  };
 }
